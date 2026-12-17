@@ -39,7 +39,7 @@ function shape(a,W){
  case"area":{const r=Math.min(18,R*k);g=`<path d="M0 ${y}H${x-R*k}" stroke="${c}" stroke-width="2" stroke-dasharray="3 4"/><ellipse cx="${x}" cy="${y}" rx="${R*k}" ry="${r}" fill="${c}" opacity=".5" stroke="${c}"/>`;tip=`Placed on the ground. Range ${s.r}${s.rad?`, radius ${s.rad}`:""}.`;break}
  case"around":g=`<path d="M0 ${y-18}C${x*.75} ${y-18} ${x} ${y-10} ${x} ${y}S${x*.75} ${y+18} 0 ${y+18}z" fill="${c}" opacity=".4" stroke="${c}"/>`;tip=`Circle around the champion, radius ${s.r}.`;break;
  case"target":g=`<path d="M0 ${y}H${x-8}" stroke="${c}" stroke-width="2" stroke-dasharray="3 4"/><circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${c}" stroke-width="2.500"/><circle cx="${x}" cy="${y}" r="2" fill="${c}"/>`;tip=a.sym.includes("target")?`Click on a target within ${s.r}. It can't be sidestepped.`:`Cast within ${s.r}.`;break;
- case"dash":{const n=Math.max(2,Math.min(14,Math.floor(x/12)));for(let i=0;i<n;i++)g+=`<path d="M${x-5-i*12} ${y-8}l8 8-8 8" fill="none" stroke="${c}" stroke-width="3" opacity="${1-i*.7/n}"/>`;tip=`Moves up to ${s.r} units.`+(s.w?` Hits everything within ${s.w} of the path.`:"");break}
+ case"dash":{const n=Math.max(2,Math.min(14,Math.floor(x/12)));for(let i=0;i<n;i++)g+=`<path d="M${x-5-i*12} ${y-8}l8 8-8 8" fill="none" stroke="${c}" stroke-width="3" opacity="${1-i*.7/n}"/>`;tip=`Moves up to ${s.r} units.`+(s.w?` Hits within ${s.w} of the path or landing spot.`:"");break}
  }
  return{html:`<svg width="${W}" height="52" aria-hidden="true">${g}${num()}</svg>`,tip};
 }
