@@ -4,21 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Champion Quick Matchup</title>
-<meta name="description" content="League of Legends matchups at a glance: dashes, crowd control, key cooldowns and ranges, with details on hover.">
+<meta name="description" content="League of Legends matchups at a glance: every enemy ability's crowd control, dashes, damage, cooldown and range, with details on click.">
+<meta name="theme-color" content="#0a0c1b">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bar">
- <div class="slot"><label for="meIn">You</label><div class="pick" id="mePick"></div></div>
- <div class="slot"><label for="foeIn">Against</label><span id="foes" class="slot"></span><div class="pick" id="foePick"></div></div>
- <div class="opts"><label><input type="checkbox" id="maxRank">Max rank numbers</label><label><input type="checkbox" id="onlyKey">Key abilities only</label><label><input type="checkbox" id="showMe">Show my champion</label></div>
+<div class="wrap">
+  <header class="bar">
+    <h1>Champion Quick Matchup</h1>
+    <div class="slot"><span class="lab" id="meLab">You</span><div class="pick" id="meBox"></div></div>
+    <div class="slot"><span class="lab" id="foeLab">Against</span><span id="foes"></span><div class="pick" id="foeBox"></div></div>
+    <div class="slot end">
+      <div class="seg" role="group" aria-label="Ability rank"><button type="button" data-rank="1">Rank 1</button><button type="button" data-rank="max">Max rank</button></div>
+      <label class="tog"><input type="checkbox" role="switch" id="showMe">Show me</label>
+      <label class="tog"><input type="checkbox" role="switch" id="allCd">All ranks</label>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <div id="legend" aria-label="What the icons mean"></div>
+  <p class="rule">Solid icon: a strong effect. Plain icon: a minor one. White frame: a key ability. The bar above an ability is its damage type: red physical, blue magic, white true. The large number beside each ability is its cooldown in seconds. Hover for details, or click an ability for everything.</p>
+  <footer>
+    <p id="src"></p>
+    <p class="legal">Champion Quick Matchup was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Champion Quick Matchup isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+    <p class="legal"><a href="https://github.com/xaved88/champion-quick-matchup" target="_blank" rel="noopener">Source and licenses on GitHub</a></p>
+  </footer>
 </div>
-<div class="grid" id="grid"></div>
-<div class="key-line" id="legend"></div>
-<p class="src" id="src"></p>
-<p class="src legal">Champion Quick Matchup was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project. Champion Quick Matchup isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
-<p class="src legal"><a href="https://github.com/xaved88/champion-quick-matchup" target="_blank" rel="noopener">Source and licenses on GitHub</a></p>
-<div id="tip" role="tooltip"></div>
+<div id="tip" role="tooltip" hidden></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

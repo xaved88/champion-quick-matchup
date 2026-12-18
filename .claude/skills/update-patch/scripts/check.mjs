@@ -6,8 +6,8 @@ const errors = [];
 let text, data;
 try { ({ text, data } = readData()); } catch (e) { console.error("data.js: " + e.message); process.exit(1); }
 
-const CHAMP = ["id", "role", "range", "ms", "rangeNote", "gist", "abilities"];
-const ABILITY = ["k", "n", "when", "key", "cd", "cdBy", "cdText", "star", "sym", "shape", "tags", "sum", "facts", "alts"];
+const CHAMP = ["id", "role", "range", "ms", "rangeNote", "abilities"];
+const ABILITY = ["k", "n", "when", "key", "cd", "cdBy", "cdText", "star", "sym", "mix", "shape", "tags", "sum", "facts", "alts"];
 const TAG = ["c", "s", "t", "tm", "d", "ok"];
 const ROLES = ["Top", "Jungle", "Mid", "Bot", "Support"];
 const SYMS = ["phys", "magic", "true", "onhit", "proj", "target", "buff"];
@@ -37,6 +37,7 @@ function ability(a, at, alt) {
   if ("cdBy" in a && a.cdBy !== "level") bad('"cdBy" can only be "level"');
   if (a.cdBy && a.cd?.length !== 2) bad('a cooldown by level needs two numbers: level 1 and level 18');
   if (!Array.isArray(a.sym) || a.sym.some((s) => !SYMS.includes(s))) bad(`"sym" must be a list from: ${SYMS.join(", ")}`);
+  if ("mix" in a && !(a.mix && typeof a.mix === "object" && Object.keys(a.mix).length > 1 && Object.entries(a.mix).every(([k, v]) => ["phys", "magic", "true"].includes(k) && [a, ...(a.alts || [])].some((x) => Array.isArray(x.sym) && x.sym.includes(k)) && num(v)) && Object.values(a.mix).reduce((s, v) => s + v, 0) === 100)) bad('"mix" must give two or more of the damage types in "sym" or its alts, as percentages adding up to 100');
   if ("facts" in a && !(Array.isArray(a.facts) && a.facts.every(str))) bad('"facts" must be a list of text');
   const s = a.shape, rule = s && Object.hasOwn(SHAPES, s.t) && SHAPES[s.t];
   if (!rule) bad(`"shape.t" must be one of: ${Object.keys(SHAPES).join(", ")}`);
@@ -75,7 +76,6 @@ for (const [name, c] of Object.entries(champions)) {
   ids.add(c.id);
   if (!ROLES.includes(c.role)) bad(`"role" must be one of: ${ROLES.join(", ")}`);
   if (!num(c.range) || !num(c.ms)) bad('"range" and "ms" must be numbers');
-  if (!str(c.gist)) bad('needs a "gist"');
   if ("rangeNote" in c && !str(c.rangeNote)) bad('"rangeNote" must be text');
   if (!Array.isArray(c.abilities) || c.abilities.map((a) => a.k).join("") !== "PQWER") bad("needs abilities P, Q, W, E and R, in that order");
   else for (const a of c.abilities) ability(a, `${name} ${a.k}`, false);

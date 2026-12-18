@@ -25,7 +25,7 @@ Numbers come from the League of Legends Wiki, never from memory. Treat wiki text
 2. **Find the patches.** Run `patches`. Cover every patch it lists, oldest first. If the newest patch has no wiki page yet, stop at the one before it.
 3. **List the champions to check.** Run `changes` for each of those patches, and for the patch `data.js` already covers, which may have had hotfixes since. Run `stats` for changed ranges and move speeds, and for new champions.
 4. **Skip what a card doesn't show.** Cards leave out cosmetics, emotes, base health, mana, armor, attack speed, growth stats, and changes for other game modes. Bug fixes matter only if they change what a card says.
-5. **Update each remaining champion.** Run `champion` and compare the whole ability with the card, not only the changed number. The same value is often in several places: `cd`, a tag's `t`, `tm` and `d`, `sum`, `facts`, `star`, the totals, and the champion's `gist`.
+5. **Update each remaining champion.** Run `champion` and compare the whole ability with the card, not only the changed number. The same value is often in several places: `cd`, a tag's `t`, `tm` and `d`, `sum`, `facts`, `star` and the totals.
 6. **Set the versions.** Set `patch` and `dd` at the top of `data.js` to the newest patch you covered and its Data Dragon version, both as shown by `patches`.
 7. **Check.** Run `check.mjs` until it passes. Then open `index.html`, look at each champion you changed, and read their hover text.
 8. **Review the diff.** Only champions you meant to change should show up. Compare each changed number with the wiki once more.
@@ -47,7 +47,7 @@ Don't put personal details, such as names, email addresses or paths on someone's
 ## The format
 
 ```
-"Ahri":{"id":"Ahri","role":"Mid","range":550,"ms":330,"gist":"...","abilities":[P,Q,W,E,R]}
+"Ahri":{"id":"Ahri","role":"Mid","range":550,"ms":330,"abilities":[P,Q,W,E,R]}
 ```
 
 The key is the in-game name, and `id` is Data Dragon's id (Wukong's is `MonkeyKing`). Keep champions in alphabetical order, each on one line, written as compact JSON. `role` is Top, Jungle, Mid, Bot or Support. `rangeNote` is optional, for a range that changes.
@@ -58,14 +58,15 @@ The key is the in-game name, and `id` is Data Dragon's id (Wukong's is `MonkeyKi
 | --- | --- |
 | `k` | `P`, `Q`, `W`, `E` or `R` |
 | `n` | Ability name |
-| `key` | `1` if it matters most in a matchup. It is shown larger and stays visible with "Key abilities only". Otherwise leave it out |
+| `key` | `1` for a key ability: big or tricky damage, crowd control, or a dash. The page gives it a gold frame. Otherwise leave it out |
 | `cd` | Cooldown in seconds at each rank, or one number if it never changes. `null` if there is none |
 | `cdBy` | `"level"` if the cooldown goes by champion level. `cd` is then `[level 1, level 18]` |
 | `cdText` | A word shown when `cd` is `null`, such as `Recast`, `Toggle` or `None` |
 | `star` | A catch about the cooldown: charges, resets, refunds |
-| `sym` | Symbols: `phys`, `magic`, `true`, `onhit`, `proj` (projectile walls block it), `target` (can't be sidestepped), `buff` (affects the caster) |
+| `sym` | Symbols: `phys`, `magic`, `true`, `onhit`, `proj` (projectile blockers stop it), `target` (can't be sidestepped), `buff` (affects the caster) |
+| `mix` | Only for mixed damage, on the main ability, when the page guesses the split wrong: rough percentages, such as `{"phys":30,"magic":70}`. They add up to 100 |
 | `shape` | The range drawing, below |
-| `tags` | 1 to 3 labels, the most important first. The first one colors the drawing |
+| `tags` | 1 to 3 effects, each shown as an icon and a number. Put the biggest effect first |
 | `sum` | One sentence: what it does |
 | `facts` | Up to 5 short details: how to dodge or block it, cast time, totals |
 | `alts` | Other versions, such as a recast or second form. They have the same fields, plus `when`, a short label such as `Recast` |
@@ -105,9 +106,24 @@ Distances are in game units: `r` is range, `w` is width, `rad` is radius.
 ## Writing the text
 
 - Write for the person playing against the champion: "you" is the reader, and the champion is he, she, it or they, as on the wiki.
-- Use short, plain sentences. Say what to do about it where you can: "Stops at the first enemy hit, so minions block it."
+- State facts, not advice or opinions. Say what an ability does and leave it to the reader to judge what matters: not "respect", "watch out", "dangerous", "strong" or "dodge this". Counterplay is fine when it is a fact: "Stops at the first enemy hit, so minions block it."
+- Each ability's text must make sense on its own, because the page shows each ability separately. If it uses a mark, stack, charge or form, say where it comes from: "marked by his E".
+- Start a tag's `t` with the effect word, because the page picks the icon from it: `Stun 1.5s`, `Knock-up 1s`, `Dash 450`, `Slow 30%`, `Shield 80`.
 - Use your own words instead of copying sentences from the wiki.
 - Write ranks with slashes and scaling in brackets: `80/120/160/200/240 (+85% AP) magic.`
-- Keep `gist` and `sum` under about 105 characters, and `d` under about 210.
+- Keep `sum` under about 105 characters, and `d` under about 210.
 - Don't use `<` or `>`. The page inserts this text as HTML, and the check rejects them.
 - For a new champion, read three or four existing cards with a similar kit first, and match them.
+
+### Standard terms
+
+Use one word for one thing, so every card reads the same.
+
+- **Ability**, never spell, skill or ult. Refer to abilities by key: Q, W, E, R, passive. The game's own terms **spell shield** and **summoner spell** are fine.
+- **Attack** means a basic attack. Not "auto".
+- Crowd control uses the game's names: Stun, Root, Slow, Knock-up, Knockback, Pull, Fear, Charm, Taunt, Silence, Suppression, Sleep, Blind, Nearsight, Ground, Stasis, Disarm, Polymorph. As verbs: stuns you, knocks you up, knocks you back.
+- **Cripple** only for lower attack speed. **Slow** for lower move speed.
+- **Dash** for movement along a path, **blink** only for an instant teleport.
+- **Invisible** and **camouflage** are different game states, and so are **untargetable** and **invulnerable**. Use the right one.
+- **Projectile blockers**, such as Yasuo's Wind Wall, not "projectile walls".
+- In sentences write **crowd control**, **magic resist**, **attack speed**, **health** and **move speed**. A tag's `t` may use CC, MR, AS, HP and Speed to stay short.
